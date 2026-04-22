@@ -1,7 +1,6 @@
-// src/composables/useDict.ts
 import { ref, computed } from "vue";
-import request from "@/api/request";
 import { debounce } from "lodash-es";
+import request from "@/utils/http/request";
 
 export function useDict(props: any) {
   const options = ref<any[]>([]);
@@ -9,13 +8,20 @@ export function useDict(props: any) {
   const hasMore = ref(true);
 
   let pageNo = 1;
-  let currentKeyword = "";
+  let keyword = "";
 
-  const isDictTable = computed(() => {
-    return props.dict?.split(",").length >= 2;
+  const isDictTable = computed(() => props.dict?.includes(","));
+
+  const normalize = (item: any) => ({
+    label: item.text ?? item.label ?? item.title,
+    value: item.value,
   });
 
-  // Load initial data
+  // 🔥 helper: unwrap response safely
+  const unwrap = (res: any) => {
+    return res?.data ?? res?.result ?? res ?? [];
+  };
+
   const loadInitial = async () => {
     if (!props.dict) return;
 
@@ -23,23 +29,26 @@ export function useDict(props: any) {
     options.value = [];
     hasMore.value = true;
 
-    if (!isDictTable.value) {
-      // Normal dictionary
-      const res = await request.get(`/sys/dict/getDictItems/${props.dict}`);
-      options.value =
-        res.data.result?.map((item: any) => ({
-          label: item.text,
-          value: item.value,
-        })) || [];
-    } else {
-      // Table dictionary (async + pagination)
-      fetchData("");
+    try {
+      if (!isDictTable.value) {
+        const res = await request.get(`/sys/dict/getDictItems/${props.dict}`);
+        console.log("Dict loadInitial response:", res);
+        const data = unwrap(res);
+
+        options.value = Array.isArray(data) ? data.map(normalize) : [];
+      } else {
+        await fetchData("", true);
+      }
+    } catch (e) {
+      console.error("Dict loadInitial error:", e);
     }
   };
 
-  // Fetch data for table dict
-  const fetchData = async (keyword = "", reset = false) => {
+  const fetchData = async (kw = "", reset = false) => {
     if (!isDictTable.value) return;
+
+    loading.value = true;
+    keyword = kw;
 
     if (reset) {
       pageNo = 1;
@@ -47,53 +56,44 @@ export function useDict(props: any) {
       hasMore.value = true;
     }
 
-    loading.value = true;
-    currentKeyword = keyword;
-
     try {
       const res = await request.get(`/sys/dict/loadDict/${props.dict}`, {
         params: {
-          keyword,
+          keyword: kw,
           pageNo,
           pageSize: props.pageSize || 10,
         },
       });
+      console.log("Dict fetchData response:", res);
+      const data = unwrap(res);
 
-      const data = res.data?.result || res.data || [];
-
-      if (data.length > 0) {
-        const newOptions = data.map((item: any) => ({
-          label: item.text,
-          value: item.value,
-        }));
-
-        if (reset) {
-          options.value = newOptions;
-        } else {
-          options.value.push(...newOptions);
-        }
+      if (Array.isArray(data) && data.length > 0) {
+        options.value = [...options.value, ...data.map(normalize)];
         pageNo++;
       } else {
         hasMore.value = false;
       }
+    } catch (e) {
+      console.error("Dict fetch error:", e);
+      hasMore.value = false;
     } finally {
       loading.value = false;
     }
   };
 
-  const handleSearch = debounce((value: string) => {
+  const handleSearch = debounce((val: string) => {
     if (!isDictTable.value) return;
-    fetchData(value, true);
+    fetchData(val, true);
   }, 400);
 
   const handleScroll = (e: any) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.target;
-    if (
-      scrollTop + clientHeight >= scrollHeight - 10 &&
-      hasMore.value &&
-      !loading.value
-    ) {
-      fetchData(currentKeyword);
+    const el = e?.target;
+    if (!el) return;
+
+    const nearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 10;
+
+    if (nearBottom && hasMore.value && !loading.value) {
+      fetchData(keyword);
     }
   };
 
@@ -104,6 +104,5 @@ export function useDict(props: any) {
     loadInitial,
     handleSearch,
     handleScroll,
-    fetchData,
   };
 }

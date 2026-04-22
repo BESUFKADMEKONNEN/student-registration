@@ -3,7 +3,7 @@
     v-model:value="innerValue"
     show-search
     allow-clear
-    :filter-option="isDictTable ? false : true"
+    :filter-option="!isDictTable"
     :options="options"
     :placeholder="placeholder"
     :loading="loading"
@@ -11,11 +11,7 @@
     @change="handleChange"
     @popupScroll="handleScroll"
     :mode="multiple ? 'multiple' : undefined"
-  >
-    <template #notFoundContent>
-      <a-spin v-if="loading" size="small" />
-    </template>
-  </a-select>
+  />
 </template>
 
 <script setup lang="ts">
@@ -34,7 +30,6 @@
 
   const innerValue = ref(props.modelValue);
 
-  // Use the composable
   const {
     options,
     loading,
@@ -43,14 +38,6 @@
     handleSearch,
     handleScroll,
   } = useDict(props);
-
-  watch(
-    () => props.dict,
-    () => {
-      loadInitial();
-    },
-    { immediate: true },
-  );
 
   watch(
     () => props.modelValue,
@@ -64,4 +51,10 @@
     emit("update:modelValue", val);
     emit("change", val);
   };
+
+  watch(
+    () => props.dict,
+    () => loadInitial(),
+    { immediate: true },
+  );
 </script>

@@ -6,6 +6,7 @@ export const CONSTANTS = {
   APP_SHORT_NAME: env.appShortName,
   UNIVERSITY_NAME: env.universityName,
   UNIVERSITY_SHORT_NAME: env.universityShortName,
+  UNIVERSITY_OFFICIAL_SITE: env.universityOfficialSite,
 
   SYSTEM_SHORT: "SIMS",
 

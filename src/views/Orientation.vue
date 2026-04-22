@@ -7,7 +7,7 @@
         <p class="page-subtitle">{{ content.header.subtitle }}</p>
       </header>
 
-      <a-divider />
+      <a-divider class="themed-divider" />
 
       <a-alert
         :message="content.alerts.liability.title"
@@ -28,7 +28,7 @@
               :is="iconMap[section.icon as keyof typeof iconMap]"
               class="icon"
             />
-            <div>
+            <div class="header-titles">
               <h3 class="block-title">{{ section.title }}</h3>
               <span class="block-tagline">{{ section.description }}</span>
             </div>
@@ -37,7 +37,7 @@
           <ul v-if="section.list" class="doc-list">
             <li v-for="item in section.list" :key="item">
               <div class="list-bullet"></div>
-              {{ item }}
+              <span class="list-text">{{ item }}</span>
             </li>
           </ul>
 
@@ -45,7 +45,7 @@
         </div>
       </div>
 
-      <a-divider />
+      <a-divider class="themed-divider" />
 
       <div class="consent-area">
         <div class="consent-text-scroll">
@@ -60,7 +60,7 @@
           </p>
         </div>
 
-        <a-checkbox v-model:checked="hasAgreed" class="enterprise-checkbox">
+        <a-checkbox v-model:checked="hasAgreed" class="footer-checkbox">
           {{ content.footer.consentLabel }}
         </a-checkbox>
 
@@ -99,7 +99,6 @@
   const router = useRouter();
   const hasAgreed = ref(false);
 
-  // Fixed TS indexing error
   const iconMap = {
     FileProtectOutlined,
     SolutionOutlined,
@@ -139,7 +138,6 @@
           "National Examination Result Certificate",
           "Official Grade 9-12 Transcripts",
           "National ID / Passport Color Scan",
-          "Any supplemental documents specifically requested by the Office of the Registrar or the respective Academic Department",
         ],
       },
       {
@@ -151,28 +149,12 @@
           "Applicants are responsible for terminal stability. No remediation is provided for session timeouts or browser crashes. Ensure your digital files are ready before beginning.",
       },
       {
-        id: "placement-governance",
-        title: "Placement Governance",
-        icon: "AuditOutlined",
-        description: "Official Assignment",
-        content:
-          "Registration is based on official government placement. All records are subject to thorough registrar auditing to ensure compliance with the National Education Bureau standards.",
-      },
-      {
-        id: "data-privacy",
-        title: "Information Security",
-        icon: "GlobalOutlined",
-        description: "PII Governance",
-        content:
-          "Your data is encrypted and managed within the University infrastructure. Access is restricted to authorized registrar personnel for the purpose of academic record creation.",
-      },
-      {
         id: "verification",
         title: "Verification Process",
         icon: "SolutionOutlined",
         description: "Record Validation",
         content:
-          "The Office of the Registrar will audit all submissions against national databases. Admission remains provisional until all physical and digital credentials have been fully cleared.",
+          "The Office of the Registrar will audit all submissions against national databases. Admission remains provisional until credentials have been fully cleared.",
       },
     ],
     footer: {
@@ -184,7 +166,7 @@
   };
 
   const goBack = () => router.back();
-  const proceedToRegistration = () => router.push("/registration-form");
+  const proceedToRegistration = () => router.push("/program-selection");
 </script>
 
 <style scoped>
@@ -192,22 +174,20 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: center;
-    padding: clamp(20px, 5vw, 80px) 24px;
+    align-items: flex-start;
+    padding: clamp(2rem, 5vw, 5rem) 2rem;
     background-color: var(--bg);
-    transition: background 0.3s ease;
   }
 
   .focus-card {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1400px;
     background-color: var(--bg-container);
     border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: clamp(24px, 5vw, 60px);
+    border-radius: 12px;
+    padding: clamp(2rem, 5vw, 4rem);
     position: relative;
-    overflow: hidden;
-    box-shadow: 0 4px 20px var(--shadow);
+    box-shadow: 0 10px 40px var(--shadow);
   }
 
   .brand-line {
@@ -215,76 +195,69 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 4px;
+    height: 6px;
     background: var(--accent);
   }
 
+  .orientation-header {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
   .page-title {
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 850;
     color: var(--text-h);
-    line-height: 1.1;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    display: block;
   }
 
   .page-subtitle {
-    font-size: 1rem;
+    font-size: 1.1rem;
     color: var(--text);
-    opacity: 0.6;
-    margin-top: 8px;
-  }
-
-  .critical-alert {
-    margin-bottom: 40px;
-    border-radius: 4px;
-
-    /* Apply the variables based on current theme */
-    background-color: var(--error-light) !important;
-    border: 1px solid var(--error-medium);
-  }
-
-  /* Force the alert's internal message to respect theme text colors */
-  :deep(.ant-alert-message) {
-    color: var(--error-dark) !important;
-    font-weight: 700;
-  }
-
-  :deep(.ant-alert-description) {
-    color: var(--text-h);
-    opacity: 0.9;
+    opacity: 0.7;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+    display: block;
   }
 
   .guidance-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: 40px;
-    margin-bottom: 40px;
+    text-align: left;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
+    column-gap: 5rem;
+    row-gap: 3rem;
+    margin: 3rem 0;
   }
 
   .block-header {
     display: flex;
-    gap: 12px;
-    margin-bottom: 12px;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
   }
 
   .icon {
-    font-size: 20px;
+    font-size: 28px;
     color: var(--accent);
     flex-shrink: 0;
   }
 
   .block-title {
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.4rem;
+    font-weight: 750;
     color: var(--text-h);
     margin: 0;
   }
 
   .block-tagline {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--accent);
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 1.2px;
   }
 
   .doc-list {
@@ -294,86 +267,150 @@
 
   .doc-list li {
     color: var(--text);
-    text-align: left;
-    padding: 6px 0;
+    padding: 8px 0;
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    font-size: 0.95rem;
+    gap: 14px;
+    font-size: 1.1rem;
   }
 
   .list-bullet {
-    width: 5px;
-    height: 5px;
+    width: 7px;
+    height: 7px;
     background: var(--accent);
     border-radius: 50%;
-    margin-top: 7px;
+    margin-top: 10px;
     flex-shrink: 0;
   }
 
   .block-text {
     color: var(--text);
-    line-height: 1.7;
-    font-size: 0.95rem;
-    opacity: 0.8;
+    line-height: 1.8;
+    font-size: 1.1rem;
+    opacity: 0.85;
+  }
+
+  .critical-alert {
+    margin: 2.5rem 0;
+    padding: 1.5rem;
+    border-radius: 8px;
+    background-color: var(--error-light) !important;
+    border: 1px solid var(--error-medium);
   }
 
   .consent-area {
-    margin-top: 40px;
-    padding: clamp(20px, 4vw, 40px);
+    margin-top: 3rem;
+    padding: 2.5rem;
     background-color: var(--bg-layout);
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: 12px;
   }
 
   .consent-text-scroll {
-    font-size: 0.85rem;
+    font-size: 1.05rem;
     color: var(--text);
-    opacity: 0.7;
-    margin-bottom: 24px;
-    line-height: 1.6;
-    border-left: 3px solid var(--accent);
-    padding-left: 16px;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+    border-left: 4px solid var(--accent);
+    padding-left: 24px;
   }
 
-  .enterprise-checkbox {
+  .footer-checkbox {
     color: var(--text-h);
     font-weight: 600;
+    font-size: 1.1rem;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px;
+    line-height: 1.5 !important;
+    margin-top: 24px;
   }
 
+  :deep(.ant-checkbox) {
+    align-self: flex-start;
+    top: 0 !important;
+    margin-top: 4px;
+  }
+
+  :deep(.ant-checkbox + span) {
+    padding-inline-start: 0 !important;
+    padding-top: 0 !important;
+    display: block;
+    line-height: 1.5;
+  }
+
+  :deep(.ant-checkbox-wrapper) {
+    display: flex;
+    align-items: flex-start;
+  }
   .action-buttons {
     display: flex;
     justify-content: flex-end;
-    gap: 16px;
-    margin-top: 32px;
+    gap: 1.5rem;
+    margin-top: 3rem;
   }
 
   .btn-proceed {
-    font-weight: 700;
-    height: 50px;
-    padding: 0 40px;
-    background-color: var(--accent-bg);
-    border-radius: 10px;
-    color: var(--text-h);
+    height: 54px !important;
+    padding: 0 40px !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    font-size: 1rem !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    background-color: var(--accent) !important;
+    border: none !important;
+    color: #ffffff !important;
+  }
+
+  .btn-proceed:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb, 24, 144, 255), 0.3);
+  }
+
+  .btn-proceed:disabled {
+    background-color: var(--border) !important;
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .btn-cancel {
-    height: 50px;
-    color: var(--text-h);
-    background-color: var(--error-medium);
-    border-radius: 10px;
+    height: 54px !important;
+    padding: 0 32px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--border) !important;
+    background: transparent !important;
+    color: var(--text-h) !important;
   }
 
-  @media (max-width: 640px) {
+  .btn-cancel:hover {
+    background: var(--bg-layout) !important;
+    border-color: var(--error-medium) !important;
+    color: var(--error-dark) !important;
+  }
+
+  @media (max-width: 1024px) {
+    .guidance-grid {
+      column-gap: 2rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .orientation-container {
+      padding: 1rem;
+    }
+    .focus-card {
+      padding: 1.5rem;
+    }
     .action-buttons {
       flex-direction: column-reverse;
     }
     .action-buttons button {
-      width: 100%;
-    }
-    .focus-card {
-      padding: 24px;
-      border: none;
+      width: 100% !important;
     }
   }
 </style>

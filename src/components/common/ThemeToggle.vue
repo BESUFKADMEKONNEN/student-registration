@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { isDark, toggleDark } from "@/config/useTheme";
+  import { isDark, toggleDark } from "@/stores/theme/useTheme";
 
   interface Props {
     size?: "default" | "small";

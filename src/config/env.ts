@@ -9,6 +9,7 @@ export const env = {
 
   universityName: ENV.VITE_UNIVERSITY_NAME as string,
   universityShortName: ENV.VITE_UNIVERSITY_SHORT_NAME as string,
+  universityOfficialSite: ENV.VITE_UNIVERSITY_OFFICIAL_SITE as string,
 
   isDev: ENV.DEV,
   isProd: ENV.PROD,
