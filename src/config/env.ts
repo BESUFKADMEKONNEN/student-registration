@@ -5,6 +5,7 @@ export const env = {
 
   appName: ENV.VITE_APP_NAME as string,
   appShortName: ENV.VITE_APP_SHORT_NAME as string,
+  systemName: ENV.VITE_SYSTEM_NAME as string,
 
   universityName: ENV.VITE_UNIVERSITY_NAME as string,
   universityShortName: ENV.VITE_UNIVERSITY_SHORT_NAME as string,
